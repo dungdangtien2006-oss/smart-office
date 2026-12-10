@@ -1,0 +1,39 @@
+{
+  "yolouno": {
+    "mode": "serial",
+    "serial_port": "COM9",
+    "baudrate": 115200,
+    "wifi_ip": "192.168.4.1",
+    "poll_interval_sec": 0.5
+  },
+  "ai_camera": {
+    "enabled": true,
+    "camera_index": 0,
+    "use_yolo": true,
+    "yolo_model": "yolov8n.pt",
+    "confidence": 0.45,
+    "empty_room_delay_sec": 8.0
+  },
+  "coreiot": {
+    "enabled": true,
+    "host": "app.coreiot.io",
+    "port": 1883,
+    "access_token": "CIqTYmAls97aH8CGmEFP",
+    "is_gateway_mode": false,
+    "publish_interval_sec": 0.2,
+    "sub_devices": {
+      "sensor_node": "SmartOffice_Sensor_Node1",
+      "control_node": "SmartOffice_YoloUNO_Node2",
+      "ai_node": "SmartOffice_AI_Camera"
+    }
+  },
+  "automation": {
+    "high_temp_alert": 32.0,
+    "temp_threshold": 29.0,
+    "lux_threshold": 150.0
+  },
+  "web_server": {
+    "host": "0.0.0.0",
+    "port": 5000
+  }
+}

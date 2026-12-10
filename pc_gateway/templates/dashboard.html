@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PC IoT Gateway Dashboard — Smart Office IoT</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #151f32;
+      --panel-2: #1e293b;
+      --border: #2d3d56;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 18px 24px; max-width: 1440px; margin: 0 auto; }
+
+    /* Header & Pipeline Status */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 14px; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { font-size: 1.4rem; color: var(--accent); letter-spacing: 0.2px; }
+    .brand p { font-size: 0.83rem; color: var(--muted); margin-top: 3px; }
+    .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
+    .pill.ok { color: #dcfce7; border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.12); }
+    .pill.ok .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .pill.warn { color: #fef3c7; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); }
+    .pill.warn .dot { background: var(--amber); }
+
+    /* Metric Cards */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px;
+    }
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+    }
+    .kpi-title { font-size: 0.82rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .kpi-val { font-size: 2.1rem; font-weight: 700; margin-top: 6px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    /* Main 2-column layout */
+    .main-grid {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-bottom: 16px;
+    }
+    @media (max-width: 1080px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .section-title {
+      font-size: 0.95rem; font-weight: 600; color: #e2e8f0; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Webcam Box */
+    .video-wrap {
+      position: relative; width: 100%; border-radius: 10px; overflow: hidden;
+      background: #050811; border: 1px solid var(--border); aspect-ratio: 4 / 3;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .video-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Controls & Chart */
+    canvas#telemetryChart {
+      width: 100%; height: 220px; background: #0d1526; border-radius: 10px; border: 1px solid var(--border);
+    }
+
+    .ctrl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .ctrl-box {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; text-align: center;
+    }
+    .ctrl-box .name { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+    .btn {
+      cursor: pointer; border: none; border-radius: 9px; padding: 9px 14px;
+      font-weight: 600; font-size: 0.86rem; color: #fff; background: #334155;
+      transition: all 0.15s ease; width: 100%;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn.on { background: var(--green); box-shadow: 0 0 12px rgba(34,197,94,0.35); }
+    .btn.auto-on { background: #0284c7; box-shadow: 0 0 12px rgba(56,189,248,0.35); }
+
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 120px; }
+    .form-group label { font-size: 0.75rem; color: var(--muted); }
+    input, select {
+      background: #0b1120; border: 1px solid var(--border); color: var(--text);
+      padding: 8px 10px; border-radius: 8px; font-size: 0.85rem;
+    }
+
+    /* Bottom Grid: Settings + Event Logs */
+    .bottom-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+    @media (max-width: 1080px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+    .event-list {
+      max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
+      padding-right: 4px;
+    }
+    .event-item {
+      display: flex; gap: 10px; align-items: baseline; font-size: 0.82rem;
+      padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border-left: 3px solid var(--accent);
+    }
+    .event-item.success { border-left-color: var(--green); }
+    .event-item.warning { border-left-color: var(--amber); }
+    .event-item.danger  { border-left-color: var(--red); background: rgba(239,68,68,0.1); }
+    .ev-time { color: var(--muted); font-family: monospace; font-size: 0.78rem; white-space: nowrap; }
+    .ev-cat {
+      font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+      background: #334155; color: #e2e8f0; white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Thanh trạng thái toàn hệ thống 4 tầng -->
+  <div class="topbar">
+    <div class="brand">
+      <h1>SMART OFFICE — PC IoT GATEWAY</h1>
+      <p>ESP32-C3 (ESP-NOW) &rarr; YoloUNO ESP32-S3 (WebServer/Relay) &rarr; PC AI Gateway &harr; CoreIOT Cloud</p>
+    </div>
+    <div class="pipeline">
+      <div id="pillNode1" class="pill warn"><span class="dot"></span><span>Node 1 ESP-NOW</span></div>
+      <div id="pillYolo" class="pill warn"><span class="dot"></span><span>YoloUNO: Đang dò...</span></div>
+      <div id="pillAI" class="pill warn"><span class="dot"></span><span>Webcam AI</span></div>
+      <div id="pillCloud" class="pill warn"><span class="dot"></span><span>CoreIOT Cloud</span></div>
+    </div>
+  </div>
+
+  <!-- 4 Thẻ chỉ số chính -->
+  <div class="kpi-grid">
+    <div class="card">
+      <div class="kpi-title"><span>NHIỆT ĐỘ (DHT20)</span><span style="color:var(--amber);">&#9728;</span></div>
+      <div class="kpi-val"><span id="valTemp">--</span> <span style="font-size:1rem;color:var(--muted);">&deg;C</span></div>
+      <div class="kpi-sub" id="subTemp">Ngưỡng bật quạt: 29.0 &deg;C</div>
+    </div>
+    <div class="card">
+      <div class="kpi-title"><span>ĐỘ ẨM (DHT20)</span><span style="color:var(--accent);">&#9729;</span></div>
+      <div class="kpi-val"><span id="valHum">--</span> <span style="font-size:1rem;color:var(--muted);">%</span></div>
+      <div class="kpi-sub" id="subSeq">Gói tin ESP-NOW: #0</div>
+    </div>
+    <div class="card">
+      <div class="kpi-title"><span>ÁNH SÁNG (BH1750)</span><span style="color:#fde047;">&#9733;</span></div>
+      <div class="kpi-val"><span id="valLux">--</span> <span style="font-size:1rem;color:var(--muted);">lux</span></div>
+      <div class="kpi-sub" id="subLux">Ngưỡng bật đèn: &le; 150 lux</div>
+    </div>
+    <div class="card">
+      <div class="kpi-title"><span>AI NHẬN DIỆN NGƯỜI</span><span style="color:var(--green);">&#9673;</span></div>
+      <div class="kpi-val" id="valOccupied" style="font-size:1.55rem;margin-top:11px;">Đang khởi tạo...</div>
+      <div class="kpi-sub" id="subAI">Số người: 0 | Engine: --</div>
+    </div>
+  </div>
+
+  <!-- Khu vực Camera AI + Biểu đồ & Bảng điều khiển tải -->
+  <div class="main-grid">
+    <div class="card">
+      <div class="section-title">
+        <span>Luồng Webcam AI Nhận diện Có người (Thời gian thực)</span>
+        <span id="aiFpsBadge" style="font-size:0.78rem;color:var(--muted);">0.0 FPS</span>
+      </div>
+      <div class="video-wrap">
+        <img src="/video_feed" alt="AI Webcam Stream">
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+      <div>
+        <div class="section-title">
+          <span>Biểu đồ Cảm biến Thời gian thực</span>
+          <span style="font-size:0.75rem;color:var(--muted);">
+            <span style="color:#f59e0b;">&#9632; Nhiệt độ (&deg;C)</span> &nbsp;
+            <span style="color:#38bdf8;">&#9632; Độ ẩm (%)</span> &nbsp;
+            <span style="color:#22c55e;">&#9632; Ánh sáng (/10 lx)</span>
+          </span>
+        </div>
+        <canvas id="telemetryChart" width="600" height="220"></canvas>
+      </div>
+
+      <div>
+        <div class="section-title" style="margin-top:16px;margin-bottom:4px;">
+          <span>Điều khiển Hai chiều (PC Gateway &harr; YoloUNO &harr; CoreIOT)</span>
+        </div>
+        <div class="ctrl-grid">
+          <div class="ctrl-box">
+            <div class="name">Chế độ Vận hành</div>
+            <button id="btnAuto" class="btn auto-on" onclick="toggleAuto()">AUTO</button>
+          </div>
+          <div class="ctrl-box">
+            <div class="name">Quạt mini 5V (D2)</div>
+            <button id="btnFan" class="btn" onclick="toggleFan()">TẮT</button>
+          </div>
+          <div class="ctrl-box">
+            <div class="name">Đèn LED 5V (D3)</div>
+            <button id="btnLight" class="btn" onclick="toggleLight()">TẮT</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Ngưỡng Nhiệt độ bật Quạt (&deg;C)</label>
+            <input type="number" id="inTempTh" step="0.5" value="29.0">
+          </div>
+          <div class="form-group">
+            <label>Ngưỡng Ánh sáng bật Đèn (lux)</label>
+            <input type="number" id="inLuxTh" step="10" value="150">
+          </div>
+          <div class="form-group" style="flex:0 0 auto;align-self:flex-end;">
+            <button class="btn" style="background:#0284c7;padding:9px 18px;" onclick="saveThresholds()">Cập nhật Ngưỡng</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Khu vực Cấu hình Kết nối & Nhật ký Sự kiện -->
+  <div class="bottom-grid">
+    <div class="card">
+      <div class="section-title">
+        <span>Cấu hình Kết nối YoloUNO &amp; Server CoreIOT</span>
+        <span id="cloudStats" style="font-size:0.75rem;color:var(--muted);">TX: 0 | RPC RX: 0</span>
+      </div>
+
+      <div class="form-row" style="margin-top:0;">
+        <div class="form-group">
+          <label>Giao tiếp với YoloUNO</label>
+          <select id="selMode">
+            <option value="serial">Cáp USB Serial (COM)</option>
+            <option value="wifi">Wi-Fi cục bộ (HTTP REST)</option>
+            <option value="mock">Giả lập dữ liệu (Demo/Test)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Cổng COM (hoặc để AUTO)</label>
+          <input type="text" id="inSerialPort" value="AUTO" placeholder="AUTO hoặc COM5">
+        </div>
+        <div class="form-group">
+          <label>IP YoloUNO (khi dùng Wi-Fi)</label>
+          <input type="text" id="inWifiIp" value="192.168.4.1" placeholder="192.168.1.x">
+        </div>
+        <div class="form-group" style="flex:0 0 auto;align-self:flex-end;">
+          <button class="btn" style="background:#4f46e5;" onclick="applyBridgeConfig()">Lưu Kết nối</button>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+        <div class="form-group">
+          <label>CoreIOT Host</label>
+          <input type="text" id="inCloudHost" value="app.coreiot.io">
+        </div>
+        <div class="form-group" style="flex:2;">
+          <label>CoreIOT Access Token (Gateway hoặc Device)</label>
+          <input type="password" id="inCloudToken" placeholder="Nhập Access Token từ app.coreiot.io">
+        </div>
+        <div class="form-group">
+          <label>Chế độ CoreIOT</label>
+          <select id="selGwMode">
+            <option value="true">IoT Gateway (v1/gateway/*)</option>
+            <option value="false">Single Device (v1/devices/me/*)</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:0 0 auto;align-self:flex-end;">
+          <button class="btn" style="background:#0ea5e9;" onclick="applyCoreIOTConfig()">Kết nối CoreIOT</button>
+        </div>
+      </div>
+      <div id="cloudError" style="font-size:0.78rem;color:var(--amber);margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>Nhật ký Phát hiện &amp; Ghi nhận Sự kiện Hệ thống (Real-time Events)</span>
+        <span id="yolounoMeta" style="font-size:0.75rem;color:var(--muted);">IP: --</span>
+      </div>
+      <div id="eventList" class="event-list"></div>
+    </div>
+  </div>
+
+  <script>
+    let latestYolo = { fan: false, light: false, auto_mode: true };
+    let configInitialized = false;
+    let userEditing = false;
+    let isRefreshing = false;
+    let isControlling = false;
+    let pollTimer = null;
+    let sseActive = false;
+
+    function applyStateData(data) {
+      if (isControlling) return;
+      const y = data.yolouno;
+      const ai = data.ai;
+      const c = data.coreiot;
+      latestYolo = y;
+
+      // Cập nhật thanh trạng thái 4 tầng
+      setPill('pillNode1', y.bridge_connected && y.node1_online,
+        y.node1_online ? 'Node 1 ESP-NOW: Online' : 'Node 1 ESP-NOW: Chờ dữ liệu');
+      setPill('pillYolo', y.bridge_connected,
+        y.bridge_connected ? `YoloUNO: ${y.active_endpoint}` : `YoloUNO: ${y.active_endpoint || 'Chưa kết nối'}`);
+      setPill('pillAI', ai.camera_ok,
+        ai.camera_ok ? `AI Cam: ${ai.occupied ? 'Có người' : 'Phòng trống'}` : 'AI Cam: Chờ Webcam');
+      setPill('pillCloud', c.connected,
+        c.connected ? `CoreIOT: Đã đồng bộ (${c.tx_count})` : 'CoreIOT: Chưa kết nối');
+
+      // KPI Cards
+      document.getElementById('valTemp').textContent = y.temperature.toFixed(1);
+      document.getElementById('valHum').textContent  = y.humidity.toFixed(1);
+      document.getElementById('valLux').textContent  = y.lux.toFixed(0);
+      document.getElementById('subTemp').textContent = `Ngưỡng bật quạt: >= ${y.temp_threshold.toFixed(1)} °C`;
+      document.getElementById('subLux').textContent  = `Ngưỡng bật đèn: <= ${y.lux_threshold.toFixed(0)} lux`;
+      document.getElementById('subSeq').textContent  = `Gói tin ESP-NOW: #${y.seq} (${y.node1_mac})`;
+
+      const occEl = document.getElementById('valOccupied');
+      occEl.textContent = ai.occupied ? `CÓ NGƯỜI (${ai.person_count})` : 'PHÒNG TRỐNG';
+      occEl.style.color = ai.occupied ? '#22c55e' : '#94a3b8';
+      document.getElementById('subAI').textContent = `Engine: ${ai.engine} | Độ tin cậy: ${(ai.confidence_max * 100).toFixed(0)}%`;
+      document.getElementById('aiFpsBadge').textContent = `${ai.fps.toFixed(1)} FPS`;
+
+      // Nút điều khiển
+      updateControlButtons(y);
+
+      if (!userEditing) {
+        document.getElementById('inTempTh').value = y.temp_threshold;
+        document.getElementById('inLuxTh').value  = y.lux_threshold;
+      }
+
+      if (!configInitialized && data.config) {
+        configInitialized = true;
+        document.getElementById('selMode').value = data.config.yolouno.mode || 'serial';
+        document.getElementById('inSerialPort').value = data.config.yolouno.serial_port || 'AUTO';
+        document.getElementById('inWifiIp').value = data.config.yolouno.wifi_ip || '192.168.4.1';
+        document.getElementById('inCloudHost').value = data.config.coreiot.host || 'app.coreiot.io';
+        if (data.config.coreiot.access_token && data.config.coreiot.access_token !== 'YOUR_COREIOT_ACCESS_TOKEN') {
+          document.getElementById('inCloudToken').value = data.config.coreiot.access_token;
+        }
+        document.getElementById('selGwMode').value = String(data.config.coreiot.is_gateway_mode);
+      }
+
+      document.getElementById('cloudStats').textContent = `TX: ${c.tx_count} | RPC RX: ${c.rx_rpc_count}`;
+      document.getElementById('cloudError').textContent = c.last_error ? `Lưu ý CoreIOT: ${c.last_error}` : '';
+      document.getElementById('yolounoMeta').textContent = `YoloUNO IP: ${y.ip} | MAC: ${y.mac}`;
+
+      // Vẽ biểu đồ
+      drawChart(data.history);
+
+      // Bảng sự kiện
+      const evWrap = document.getElementById('eventList');
+      evWrap.innerHTML = (data.events || []).map(ev => `
+        <div class="event-item ${ev.level}">
+          <span class="ev-time">${ev.time}</span>
+          <span class="ev-cat">${ev.category}</span>
+          <span>${ev.message}</span>
+        </div>
+      `).join('');
+    }
+
+    function updateControlButtons(y) {
+      latestYolo = y;
+      const btnAuto = document.getElementById('btnAuto');
+      btnAuto.textContent = y.auto_mode ? 'AUTO: ĐANG BẬT' : 'THỦ CÔNG (MANUAL)';
+      btnAuto.className = 'btn ' + (y.auto_mode ? 'auto-on' : '');
+
+      const btnFan = document.getElementById('btnFan');
+      btnFan.textContent = y.fan ? 'ĐANG BẬT' : 'ĐANG TẮT';
+      btnFan.className = 'btn ' + (y.fan ? 'on' : '');
+
+      const btnLight = document.getElementById('btnLight');
+      const colorVn = { RED: 'ĐỎ', YELLOW: 'VÀNG', GREEN: 'XANH', OFF: 'TẮT' };
+      const cText = y.light_color && y.light_color !== 'OFF' ? ` (${colorVn[y.light_color] || y.light_color})` : '';
+      btnLight.textContent = y.light ? `ĐANG BẬT${cText}` : 'ĐANG TẮT';
+      btnLight.className = 'btn ' + (y.light ? 'on' : '');
+    }
+
+    document.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('focus', () => userEditing = true);
+      el.addEventListener('blur',  () => userEditing = false);
+    });
+
+    function setPill(id, ok, text) {
+      const el = document.getElementById(id);
+      el.className = 'pill ' + (ok ? 'ok' : 'warn');
+      el.querySelector('span:last-child').textContent = text;
+    }
+
+    function drawChart(history) {
+      const canvas = document.getElementById('telemetryChart');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Lưới nền
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const y = (H / 5) * i;
+        ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(W - 10, y); ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px sans-serif';
+        ctx.fillText(String(100 - i * 20), 6, y + 4);
+      }
+
+      if (!history || history.length < 2) return;
+
+      const series = [
+        { key: 'temperature', color: '#f59e0b', scale: 1.0 },
+        { key: 'humidity',    color: '#38bdf8', scale: 1.0 },
+        { key: 'lux',         color: '#22c55e', scale: 0.1 }
+      ];
+
+      const plotW = W - 50, plotH = H - 24;
+      series.forEach(s => {
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        history.forEach((pt, idx) => {
+          const x = 38 + (idx / (history.length - 1)) * plotW;
+          const val = Math.min(100, Math.max(0, (pt[s.key] || 0) * s.scale));
+          const y = 12 + plotH - (val / 100) * plotH;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      });
+    }
+
+    function scheduleRefresh(ms = 400) {
+      if (pollTimer) clearTimeout(pollTimer);
+      pollTimer = setTimeout(refreshState, ms);
+    }
+
+    async function refreshState() {
+      if (sseActive) return;
+      if (isRefreshing || isControlling) { scheduleRefresh(200); return; }
+      isRefreshing = true;
+      try {
+        const resp = await fetch('/api/state', { cache: 'no-store' });
+        const data = await resp.json();
+        applyStateData(data);
+      } catch (err) {
+        console.error(err);
+      }
+      isRefreshing = false;
+      if (!sseActive) scheduleRefresh(300);
+    }
+
+    function connectRealtimeStream() {
+      if (!window.EventSource) { refreshState(); return; }
+      const es = new EventSource('/api/stream');
+      es.onopen = () => {
+        sseActive = true;
+        if (pollTimer) clearTimeout(pollTimer);
+      };
+      es.onmessage = (e) => {
+        try { applyStateData(JSON.parse(e.data)); } catch (_) {}
+      };
+      es.onerror = () => {
+        sseActive = false;
+        es.close();
+        scheduleRefresh(300);
+        setTimeout(connectRealtimeStream, 2500);
+      };
+    }
+
+    async function postControl(payload) {
+      isControlling = true;
+      if (pollTimer) clearTimeout(pollTimer);
+
+      // Cập nhật nút ngay lập tức (Optimistic UI)
+      if (payload.cmd === 'set_fan')   updateControlButtons({ ...latestYolo, fan: payload.value, auto_mode: false });
+      if (payload.cmd === 'set_light') updateControlButtons({ ...latestYolo, light: payload.value, auto_mode: false });
+      if (payload.cmd === 'set_auto')  updateControlButtons({ ...latestYolo, auto_mode: payload.value });
+
+      try {
+        const r = await fetch('/api/control', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+        if (r.ok) {
+          const res = await r.json();
+          if (res.yolouno) updateControlButtons(res.yolouno);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+      isControlling = false;
+      scheduleRefresh(250);
+    }
+
+    function toggleAuto()  { postControl({cmd: 'set_auto',  value: !latestYolo.auto_mode}); }
+    function toggleFan()   { postControl({cmd: 'set_fan',   value: !latestYolo.fan}); }
+    function toggleLight() { postControl({cmd: 'set_light', value: !latestYolo.light}); }
+    function saveThresholds() {
+      postControl({
+        cmd: 'set_thresholds',
+        temp: parseFloat(document.getElementById('inTempTh').value),
+        lux:  parseFloat(document.getElementById('inLuxTh').value)
+      });
+    }
+
+    async function applyBridgeConfig() {
+      await fetch('/api/settings/connection', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          mode: document.getElementById('selMode').value,
+          serial_port: document.getElementById('inSerialPort').value,
+          wifi_ip: document.getElementById('inWifiIp').value
+        })
+      });
+      refreshState();
+    }
+
+    async function applyCoreIOTConfig() {
+      await fetch('/api/settings/coreiot', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          host: document.getElementById('inCloudHost').value,
+          port: 1883,
+          access_token: document.getElementById('inCloudToken').value,
+          is_gateway_mode: document.getElementById('selGwMode').value === 'true'
+        })
+      });
+      refreshState();
+    }
+
+    refreshState();
+    connectRealtimeStream();
+  </script>
+</body>
+</html>
