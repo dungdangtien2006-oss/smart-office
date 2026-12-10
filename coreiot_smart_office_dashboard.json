@@ -1,0 +1,609 @@
+{
+  "title": "Smart Office IoT Dashboard",
+  "image": null,
+  "mobileHide": false,
+  "mobileOrder": null,
+  "configuration": {
+    "description": "Smart Office IoT - Giám sát AHT20 (Nhiệt độ, Độ ẩm), BH1750 (Ánh sáng), AI Camera Trực tiếp & Điều khiển Quạt / Đèn 3 màu / Chế độ AUTO",
+    "widgets": {
+      "w-temp": {
+        "typeFullFqn": "system.cards.simple_card",
+        "type": "latest",
+        "sizeX": 6,
+        "sizeY": 3,
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "SmartOffice_Gateway",
+              "entityAliasId": "alias-smart-office-gw",
+              "dataKeys": [
+                {
+                  "name": "temperature",
+                  "type": "timeseries",
+                  "label": "Nhiệt độ (AHT20)",
+                  "color": "#f59e0b",
+                  "units": "°C",
+                  "decimals": 1,
+                  "settings": {}
+                }
+              ]
+            }
+          ],
+          "timewindow": {
+            "realtime": {
+              "timewindowMs": 60000
+            }
+          },
+          "showTitle": false,
+          "backgroundColor": "#1e293b",
+          "color": "#f59e0b",
+          "padding": "14px",
+          "widgetStyle": {
+            "borderRadius": "14px",
+            "border": "1px solid #334155"
+          },
+          "settings": {
+            "labelPosition": "top",
+            "showTimestamp": false
+          },
+          "decimals": 1,
+          "units": "°C"
+        },
+        "row": 0,
+        "col": 0,
+        "id": "w-temp"
+      },
+      "w-hum": {
+        "typeFullFqn": "system.cards.simple_card",
+        "type": "latest",
+        "sizeX": 6,
+        "sizeY": 3,
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "SmartOffice_Gateway",
+              "entityAliasId": "alias-smart-office-gw",
+              "dataKeys": [
+                {
+                  "name": "humidity",
+                  "type": "timeseries",
+                  "label": "Độ ẩm (AHT20)",
+                  "color": "#38bdf8",
+                  "units": "%",
+                  "decimals": 1,
+                  "settings": {}
+                }
+              ]
+            }
+          ],
+          "timewindow": {
+            "realtime": {
+              "timewindowMs": 60000
+            }
+          },
+          "showTitle": false,
+          "backgroundColor": "#1e293b",
+          "color": "#38bdf8",
+          "padding": "14px",
+          "widgetStyle": {
+            "borderRadius": "14px",
+            "border": "1px solid #334155"
+          },
+          "settings": {
+            "labelPosition": "top",
+            "showTimestamp": false
+          },
+          "decimals": 1,
+          "units": "%"
+        },
+        "row": 0,
+        "col": 6,
+        "id": "w-hum"
+      },
+      "w-lux": {
+        "typeFullFqn": "system.cards.simple_card",
+        "type": "latest",
+        "sizeX": 6,
+        "sizeY": 3,
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "SmartOffice_Gateway",
+              "entityAliasId": "alias-smart-office-gw",
+              "dataKeys": [
+                {
+                  "name": "lux",
+                  "type": "timeseries",
+                  "label": "Ánh sáng (BH1750)",
+                  "color": "#22c55e",
+                  "units": "lx",
+                  "decimals": 0,
+                  "settings": {}
+                }
+              ]
+            }
+          ],
+          "timewindow": {
+            "realtime": {
+              "timewindowMs": 60000
+            }
+          },
+          "showTitle": false,
+          "backgroundColor": "#1e293b",
+          "color": "#22c55e",
+          "padding": "14px",
+          "widgetStyle": {
+            "borderRadius": "14px",
+            "border": "1px solid #334155"
+          },
+          "settings": {
+            "labelPosition": "top",
+            "showTimestamp": false
+          },
+          "decimals": 0,
+          "units": "lx"
+        },
+        "row": 0,
+        "col": 12,
+        "id": "w-lux"
+      },
+      "w-person": {
+        "typeFullFqn": "system.cards.simple_card",
+        "type": "latest",
+        "sizeX": 6,
+        "sizeY": 3,
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "SmartOffice_Gateway",
+              "entityAliasId": "alias-smart-office-gw",
+              "dataKeys": [
+                {
+                  "name": "person_count",
+                  "type": "timeseries",
+                  "label": "AI Camera (Số người)",
+                  "color": "#a855f7",
+                  "units": "người",
+                  "decimals": 0,
+                  "settings": {}
+                }
+              ]
+            }
+          ],
+          "timewindow": {
+            "realtime": {
+              "timewindowMs": 60000
+            }
+          },
+          "showTitle": false,
+          "backgroundColor": "#1e293b",
+          "color": "#a855f7",
+          "padding": "14px",
+          "widgetStyle": {
+            "borderRadius": "14px",
+            "border": "1px solid #334155"
+          },
+          "settings": {
+            "labelPosition": "top",
+            "showTimestamp": false
+          },
+          "decimals": 0,
+          "units": "người"
+        },
+        "row": 0,
+        "col": 18,
+        "id": "w-person"
+      },
+      "w-ai-camera": {
+        "typeFullFqn": "system.cards.html_card",
+        "type": "static",
+        "sizeX": 9,
+        "sizeY": 8,
+        "config": {
+          "datasources": [],
+          "timewindow": {
+            "realtime": {
+              "timewindowMs": 60000
+            }
+          },
+          "showTitle": true,
+          "title": "AI Vision Webcam — Nhận diện Người Thời gian thực",
+          "backgroundColor": "#1e293b",
+          "color": "#f8fafc",
+          "padding": "10px",
+          "widgetStyle": {
+            "borderRadius": "14px",
+            "border": "1px solid #334155"
+          },
+          "settings": {
+            "cardCss": ".cam-wrap { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #0b1120; border-radius: 10px; overflow: hidden; border: 1px solid #334155; }\n.cam-img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.cam-badge { position: absolute; bottom: 8px; right: 8px; background: rgba(15, 23, 42, 0.85); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }\n.cam-live { position: absolute; top: 8px; right: 8px; background: rgba(239, 68, 68, 0.9); color: #fff; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }",
+            "cardHtml": "<div class='cam-wrap'>\n  <span class='cam-live'>&#9679; LIVE</span>\n  <img class='cam-img' src='http://localhost:5000/video_feed' alt='AI Webcam Stream' />\n  <span class='cam-badge'>PC IoT Gateway Stream</span>\n</div>"
+          }
+        },
+        "row": 3,
+        "col": 0,
+        "id": "w-ai-camera"
+      },
+      "w-chart": {
+        "typeFullFqn": "system.charts.timeseries",
+        "type": "timeseries",
+        "sizeX": 9,
+        "sizeY": 8,
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "SmartOffice_Gateway",
+              "entityAliasId": "alias-smart-office-gw",
+              "dataKeys": [
+                {
+                  "name": "temperature",
+                  "type": "timeseries",
+                  "label": "Nhiệt độ (°C)",
+                  "color": "#f59e0b",
+                  "units": "°C",
+                  "decimals": 1,
+                  "settings": {
+                    "showLines": true,
+                    "fillLines": false,
+                    "showPoints": false,
+                    "lineWidth": 2
+                  }
+                },
+                {
+                  "name": "humidity",
+                  "type": "timeseries",
+                  "label": "Độ ẩm (%)",
+                  "color": "#38bdf8",
+                  "units": "%",
+                  "decimals": 1,
+                  "settings": {
+                    "showLines": true,
+                    "fillLines": false,
+                    "showPoints": false,
+                    "lineWidth": 2
+                  }
+                },
+                {
+                  "name": "lux",
+                  "type": "timeseries",
+                  "label": "Ánh sáng (lux)",
+                  "color": "#22c55e",
+                  "units": "lx",
+                  "decimals": 0,
+                  "settings": {
+                    "showLines": true,
+                    "fillLines": false,
+                    "showPoints": false,
+                    "lineWidth": 2
+                  }
+                }
+              ]
+            }
+          ],
+          "useDashboardTimewindow": true,
+          "showTitle": true,
+          "title": "Biểu đồ Môi trường Thời gian thực (AHT20 & BH1750)",
+          "backgroundColor": "#1e293b",
+          "color": "#f8fafc",
+          "padding": "10px",
+          "widgetStyle": {
+            "borderRadius": "14px",
+            "border": "1px solid #334155"
+          },
+          "settings": {
+            "showLegend": true,
+            "legendPosition": "bottom",
+            "showTooltip": true,
+            "smoothLines": true
+          }
+        },
+        "row": 3,
+        "col": 9,
+        "id": "w-chart"
+      },
+      "w-fan-switch": {
+        "typeFullFqn": "system.control_widgets.switch_control",
+        "type": "rpc",
+        "sizeX": 6,
+        "sizeY": 2,
+        "config": {
+          "targetDeviceAliasIds": [
+            "alias-smart-office-gw"
+          ],
+          "showTitle": true,
+          "title": "Điều khiển Quạt mini 5V (D2)",
+          "backgroundColor": "#1e293b",
+          "color": "#f8fafc",
+          "padding": "8px",
+          "widgetStyle": {
+            "borderRadius": "14px",
+            "border": "1px solid #334155"
+          },
+          "settings": {
+            "initialValue": false,
+            "title": "Quạt mini 5V",
+            "showOnOffLabels": true,
+            "retrieveValueMethod": "timeseries",
+            "valueKey": "fan",
+            "setValueMethod": "setFan",
+            "parseValueFunction": "return data ? true : false;",
+            "convertValueFunction": "return value;",
+            "requestTimeout": 5000,
+            "requestPersistent": false
+          }
+        },
+        "row": 3,
+        "col": 18,
+        "id": "w-fan-switch"
+      },
+      "w-light-switch": {
+        "typeFullFqn": "system.control_widgets.switch_control",
+        "type": "rpc",
+        "sizeX": 6,
+        "sizeY": 2,
+        "config": {
+          "targetDeviceAliasIds": [
+            "alias-smart-office-gw"
+          ],
+          "showTitle": true,
+          "title": "Điều khiển Đèn 3 màu (D3-D4)",
+          "backgroundColor": "#1e293b",
+          "color": "#f8fafc",
+          "padding": "8px",
+          "widgetStyle": {
+            "borderRadius": "14px",
+            "border": "1px solid #334155"
+          },
+          "settings": {
+            "initialValue": false,
+            "title": "Đèn 3 màu theo Lux",
+            "showOnOffLabels": true,
+            "retrieveValueMethod": "timeseries",
+            "valueKey": "light",
+            "setValueMethod": "setLight",
+            "parseValueFunction": "return data ? true : false;",
+            "convertValueFunction": "return value;",
+            "requestTimeout": 5000,
+            "requestPersistent": false
+          }
+        },
+        "row": 5,
+        "col": 18,
+        "id": "w-light-switch"
+      },
+      "w-auto-switch": {
+        "typeFullFqn": "system.control_widgets.switch_control",
+        "type": "rpc",
+        "sizeX": 6,
+        "sizeY": 2,
+        "config": {
+          "targetDeviceAliasIds": [
+            "alias-smart-office-gw"
+          ],
+          "showTitle": true,
+          "title": "Chế độ Tự động (AUTO)",
+          "backgroundColor": "#1e293b",
+          "color": "#f8fafc",
+          "padding": "8px",
+          "widgetStyle": {
+            "borderRadius": "14px",
+            "border": "1px solid #334155"
+          },
+          "settings": {
+            "initialValue": true,
+            "title": "Tự động Cảm biến & AI",
+            "showOnOffLabels": true,
+            "retrieveValueMethod": "timeseries",
+            "valueKey": "auto_mode",
+            "setValueMethod": "setAuto",
+            "parseValueFunction": "return data ? true : false;",
+            "convertValueFunction": "return value;",
+            "requestTimeout": 5000,
+            "requestPersistent": false
+          }
+        },
+        "row": 7,
+        "col": 18,
+        "id": "w-auto-switch"
+      },
+      "w-light-color": {
+        "typeFullFqn": "system.cards.simple_card",
+        "type": "latest",
+        "sizeX": 6,
+        "sizeY": 2,
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "SmartOffice_Gateway",
+              "entityAliasId": "alias-smart-office-gw",
+              "dataKeys": [
+                {
+                  "name": "light_color",
+                  "type": "timeseries",
+                  "label": "Màu Đèn (<50 Đỏ | 50-100 Vàng | >100 Xanh)",
+                  "color": "#facc15",
+                  "settings": {}
+                }
+              ]
+            }
+          ],
+          "timewindow": {
+            "realtime": {
+              "timewindowMs": 60000
+            }
+          },
+          "showTitle": false,
+          "backgroundColor": "#1e293b",
+          "color": "#facc15",
+          "padding": "12px",
+          "widgetStyle": {
+            "borderRadius": "14px",
+            "border": "1px solid #334155"
+          },
+          "settings": {
+            "labelPosition": "top",
+            "showTimestamp": false
+          }
+        },
+        "row": 9,
+        "col": 18,
+        "id": "w-light-color"
+      },
+      "w-status-table": {
+        "typeFullFqn": "system.cards.entities_table",
+        "type": "latest",
+        "sizeX": 24,
+        "sizeY": 4,
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "SmartOffice_Gateway",
+              "entityAliasId": "alias-smart-office-gw",
+              "dataKeys": [
+                {
+                  "name": "node1_online",
+                  "type": "timeseries",
+                  "label": "Node 1 Online",
+                  "settings": {}
+                },
+                {
+                  "name": "occupied",
+                  "type": "timeseries",
+                  "label": "AI Có người",
+                  "settings": {}
+                },
+                {
+                  "name": "ai_fps",
+                  "type": "timeseries",
+                  "label": "AI FPS",
+                  "decimals": 1,
+                  "settings": {}
+                },
+                {
+                  "name": "fan",
+                  "type": "timeseries",
+                  "label": "Quạt (D2)",
+                  "settings": {}
+                },
+                {
+                  "name": "light",
+                  "type": "timeseries",
+                  "label": "Đèn (D3-D4)",
+                  "settings": {}
+                },
+                {
+                  "name": "light_color",
+                  "type": "timeseries",
+                  "label": "Màu Đèn",
+                  "settings": {}
+                },
+                {
+                  "name": "auto_mode",
+                  "type": "timeseries",
+                  "label": "Chế độ AUTO",
+                  "settings": {}
+                },
+                {
+                  "name": "temp_threshold",
+                  "type": "timeseries",
+                  "label": "Ngưỡng Quạt (°C)",
+                  "settings": {}
+                }
+              ]
+            }
+          ],
+          "showTitle": true,
+          "title": "Trạng thái Tổng hợp Hệ thống Smart Office IoT",
+          "backgroundColor": "#1e293b",
+          "color": "#f8fafc",
+          "padding": "8px",
+          "widgetStyle": {
+            "borderRadius": "14px",
+            "border": "1px solid #334155"
+          },
+          "settings": {
+            "enableSearch": false,
+            "displayPagination": false
+          }
+        },
+        "row": 11,
+        "col": 0,
+        "id": "w-status-table"
+      }
+    },
+    "states": {
+      "default": {
+        "name": "Smart Office IoT",
+        "root": true,
+        "layouts": {
+          "main": {
+            "widgets": {
+              "w-temp": { "sizeX": 6, "sizeY": 3, "row": 0, "col": 0 },
+              "w-hum": { "sizeX": 6, "sizeY": 3, "row": 0, "col": 6 },
+              "w-lux": { "sizeX": 6, "sizeY": 3, "row": 0, "col": 12 },
+              "w-person": { "sizeX": 6, "sizeY": 3, "row": 0, "col": 18 },
+              "w-ai-camera": { "sizeX": 9, "sizeY": 8, "row": 3, "col": 0 },
+              "w-chart": { "sizeX": 9, "sizeY": 8, "row": 3, "col": 9 },
+              "w-fan-switch": { "sizeX": 6, "sizeY": 2, "row": 3, "col": 18 },
+              "w-light-switch": { "sizeX": 6, "sizeY": 2, "row": 5, "col": 18 },
+              "w-auto-switch": { "sizeX": 6, "sizeY": 2, "row": 7, "col": 18 },
+              "w-light-color": { "sizeX": 6, "sizeY": 2, "row": 9, "col": 18 },
+              "w-status-table": { "sizeX": 24, "sizeY": 4, "row": 11, "col": 0 }
+            },
+            "gridSettings": {
+              "backgroundColor": "#0f172a",
+              "columns": 24,
+              "margin": 10,
+              "backgroundSizeMode": "100%"
+            }
+          }
+        }
+      }
+    },
+    "entityAliases": {
+      "alias-smart-office-gw": {
+        "id": "alias-smart-office-gw",
+        "alias": "SmartOffice_Gateway",
+        "filter": {
+          "type": "entityName",
+          "resolveMultiple": false,
+          "entityType": "DEVICE",
+          "entityNameFilter": "SmartOffice_Gateway"
+        }
+      }
+    },
+    "filters": {},
+    "timewindow": {
+      "displayValue": "",
+      "selectedTab": 0,
+      "realtime": {
+        "realtimeType": 0,
+        "interval": 250,
+        "timewindowMs": 60000,
+        "quickInterval": "CURRENT_DAY"
+      },
+      "aggregation": {
+        "type": "NONE",
+        "limit": 300
+      }
+    },
+    "settings": {
+      "stateControllerId": "entity",
+      "showTitle": true,
+      "showDashboardsSelect": true,
+      "showEntitiesSelect": true,
+      "showDashboardTimewindow": true,
+      "showDashboardExport": true,
+      "toolbarAlwaysOpen": false,
+      "titleColor": "#f8fafc",
+      "dashboardCss": "@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');\n* { font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif !important; }\n.tb-widget { border-radius: 14px !important; overflow: hidden; }\n.tb-simple-card-value, .value { font-variant-numeric: tabular-nums; font-weight: 700 !important; letter-spacing: -0.5px; }"
+    }
+  }
+}
